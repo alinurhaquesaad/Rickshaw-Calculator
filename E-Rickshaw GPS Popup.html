@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-Rickshaw Fare Calculator</title>
+<meta name="claude:search" content="A fare calculator for E-Rickshaw rides. Enter the distance in kilometres to see the charge in taka with a breakdown. Looks like a simple fare meter app.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Hind+Siliguri:wght@400;500;700&display=swap');
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e9eeec;--card:#fff;--soft:#f3f6f5;--ink:#0d1f19;--mute:#5d6f68;--line:#dfe7e3;--gold:#e8b949;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070d0b;--card:#111b17;--soft:#19261f;--ink:#eef5f2;--mute:#98ada4;--line:#26372f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070d0b;--card:#111b17;--soft:#19261f;--ink:#eef5f2;--mute:#98ada4;--line:#26372f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif;padding:20px 14px}
+main{max-width:420px;margin:auto;background:var(--card);border-radius:28px;overflow:hidden;box-shadow:0 24px 60px #05241833}
+header{background:radial-gradient(circle at 85% 0,#1b7a58,transparent 60%),#06291d;color:#fff;padding:24px 24px 56px}
+h1{font-size:1.05rem;font-weight:700}
+.sub{color:#a9cbbd;font-size:.85rem}
+output{display:block;font-size:4.5rem;font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-top:28px;color:var(--gold);font-variant-numeric:tabular-nums}
+section{position:relative;margin-top:-28px;background:var(--card);border-radius:28px 28px 0 0;padding:24px}
+label{font-weight:700}
+.step{display:flex;align-items:center;gap:8px;margin:10px 0;background:var(--soft);border-radius:20px;padding:8px}
+input,button{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;cursor:pointer}
+input[type=number]{width:100%;min-width:0;text-align:center;font-size:2rem;font-weight:800;background:transparent;border:0;cursor:text}
+.step button{min-width:52px;font-size:1.4rem}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.quick button{font-weight:500}
+button:hover{border-color:var(--gold)}
+button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;font-size:.9rem}
+.check input{width:20px;min-height:20px;accent-color:#0f8a5b}
+dl{margin-top:20px;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--mute)}
+dd{font-weight:700}
+p{color:var(--mute);font-size:.8rem;margin-top:14px;text-align:center}
+.lang{float:right;min-height:40px;padding:0 14px;background:#ffffff1a;color:#fff;border-color:#ffffff40;font-weight:700}
+header{position:relative}
+.toon{position:absolute;right:12px;bottom:32px;width:min(38%,150px);animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.toon{animation:none}}
+.info{float:right;min-height:40px;margin-left:8px;padding:0 14px;border-radius:14px;background:#e8b949;color:#06291d;border:0;font-weight:800;font-size:.9rem}
+h1{clear:both;padding-top:12px}
+dialog{margin:auto;width:min(360px,92vw);max-height:85%;overflow:auto;border:1px solid var(--line);border-radius:22px;padding:20px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right;font-weight:700}
+#close{width:100%}
+#chart{max-width:420px;margin:auto;background:var(--card);border-radius:28px;overflow:hidden;box-shadow:0 24px 60px #05241833}
+[hidden]{display:none}
+.top{background:#06291d;color:#fff;padding:20px;display:flex;gap:14px;align-items:center}
+.top h2{font-size:1.15rem}
+#close{min-width:48px;background:#ffffff1a;color:#fff;border-color:#ffffff40;font-size:1.3rem}
+.body{padding:16px 20px}
+#chart table{margin:0;font-variant-numeric:tabular-nums}
+#chart th{color:var(--mute);font-size:.8rem}
+#chart td{padding:12px 8px}
+#chart tbody tr:nth-child(even){background:var(--soft)}
+.bar{display:block;height:8px;border-radius:8px;background:linear-gradient(90deg,#0f8a5b,#e8b949)}
+.mid{width:45%}
+h1{clear:both;padding-top:16px;font-size:clamp(1.8rem,8.5vw,2.3rem);font-weight:800;line-height:1.3;background:linear-gradient(100deg,#fff3c4 0,#ffc933 30%,#fff 50%,#ffc933 70%,#ff8a3d 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0007);animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
+header .lang,header .info{height:40px;min-height:40px;min-width:118px;margin:0 0 0 8px;padding:0 14px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;font:700 .875rem/1 'Plus Jakarta Sans','Hind Siliguri',sans-serif}
+header .info{background:#fff;border-color:#fff;color:#06291d}
+.map{display:flex;justify-content:center;align-items:center;gap:10px;min-height:52px;margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font-weight:700;text-decoration:none}
+ .traffic{margin-top:18px;padding:14px;background:var(--soft);border-radius:16px}
+.traffic label{display:block;font-size:.9rem;margin-bottom:6px}
+.traffic input{width:100%;padding:8px;text-align:left;font-size:1.1rem}
+.traffic p{text-align:left;margin-top:8px}
+#rideMap{height:260px;border-radius:16px;margin:12px 0;z-index:0}.ride{margin-bottom:20px}.ride button{padding:8px 14px;font-weight:700}.ride .actions{display:flex;gap:8px}.ride .actions button{flex:1}.ride .start{background:#0f8a5b;color:white}.ride p{text-align:left}.ride .stats{font-weight:700;margin:8px 0}.ride button:disabled{opacity:.5;cursor:default}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+#gpsDialog{border:0;border-radius:20px;padding:24px;max-width:min(340px,85vw);color:#12352a;background:#fff;box-shadow:0 12px 40px #0004;text-align:center}#gpsDialog::backdrop{background:#0007}#gpsDialog button{padding:12px;border:0;border-radius:12px;background:#0f8a5b;color:white;font-weight:700;width:100%;margin-top:8px}#gpsDialog #gpsLater{background:#e8eee9;color:#234}#gpsDialog p{line-height:1.5}
+</style></head>
+<body>
+<dialog id="gpsDialog"><h2 id="gpsTitle">Enable location</h2><p id="gpsText">Allow GPS to track your ride and calculate distance.</p><button id="gpsConfirm" type="button">Allow location</button><button id="gpsLater" type="button">Not now</button></dialog>
+<main>
+<header>
+<svg class="toon" viewBox="0 0 170 130" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 74C2 24 40 4 82 18L72 34C48 30 32 44 34 74Z" fill="#e5484d" stroke="#ffd85a" stroke-width="3"/>
+<path d="M16 66Q14 30 52 19M26 70Q24 40 64 23" fill="none" stroke="#3b82f6" stroke-width="5"/>
+<path d="M12 70Q16 34 46 20" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 8"/>
+<path d="M30 72H70L76 90H22Z" fill="#2563eb" stroke="#ffd85a" stroke-width="3"/>
+<circle cx="49" cy="81" r="7" fill="#ec4899"/><circle cx="49" cy="81" r="3" fill="#ffd85a"/>
+<path d="M28 68H72" stroke="#22c55e" stroke-width="8"/>
+<g fill="none" stroke="#22c55e" stroke-width="5"><path d="M74 90L104 104L118 68L142 104M104 104L122 78M118 68L114 56"/></g>
+<path d="M104 56H122M100 72H116" stroke="#ffd85a" stroke-width="5"/>
+<circle cx="104" cy="106" r="6" fill="#ffd85a"/>
+<g transform="translate(46 100)" fill="none"><circle r="24" stroke="#10231c" stroke-width="6"/><circle r="24" stroke="#e8f1ec" stroke-width="1.5"/><path d="M-24 0H24M0-24V24M-17-17L17 17M-17 17L17-17" stroke="#e8f1ec"/><circle r="4" fill="#ffc933"/></g><g transform="translate(142 104)" fill="none"><circle r="20" stroke="#10231c" stroke-width="6"/><circle r="20" stroke="#e8f1ec" stroke-width="1.5"/><path d="M-20 0H20M0-20V20M-14-14L14 14M-14 14L14-14" stroke="#e8f1ec"/><circle r="4" fill="#ffc933"/></g>
+<path d="M18 92Q26 68 52 72" fill="none" stroke="#e5484d" stroke-width="5"/>
+</svg>
+<button type="button" class="info" id="info">See the charge</button>
+<button type="button" class="lang" id="lang">বাংলা</button>
+<h1>E-Rickshaw Fare</h1>
+<div class="sub">Your estimated trip charge</div>
+<output id="fare" aria-live="polite">৳30</output>
+
+</header>
+<section>
+<div class="ride">
+<button type="button" id="allowGPS" style="width:100%;padding:10px;margin-bottom:8px;background:#e8b949;color:#06291d">Allow location / লোকেশন অনুমতি</button>
+<p id="permissionHelp" role="status" style="text-align:left;margin:8px 0 12px">Tap Allow location to request GPS access.</p>
+<div class="actions"><button class="start" id="startRide" type="button">Start riding</button><button id="stopRide" type="button" disabled>End ride</button></div>
+<div id="rideMap" aria-label="Live ride map"></div>
+<div class="stats" id="rideStats">0.00 km · 00:00</div><div id="road">Start riding to enable GPS.</div>
+<p id="gpsNote">Keep this page open and allow location access. Map and road lookup require internet.</p>
+</div>
+<label for="km">Distance (km)</label>
+<div class="step">
+<button type="button" data-d="-0.5" aria-label="Reduce distance">−</button>
+<input id="km" type="number" min="0" step="0.1" value="1" inputmode="decimal">
+<button type="button" data-d="0.5" aria-label="Increase distance">+</button>
+</div>
+<div class="quick">
+<button type="button" data-k="1">1 km</button><button type="button" data-k="2">2 km</button><button type="button" data-k="3">3 km</button><button type="button" data-k="5">5 km</button>
+</div>
+<label class="check"><input type="checkbox" id="up">Count any part of a km as a full km</label>
+<div class="traffic">
+<label for="wait" id="wl">Traffic / waiting time (minutes)</label>
+<input id="wait" type="number" min="0" step="1" value="0">
+<label for="rate" id="rl">Waiting rate (৳/minute)</label>
+<input id="rate" type="number" min="0" step="0.5" value="2">
+<p id="wn">Optional: enter stopped or slow-traffic minutes. Example rate; not an Uber tariff.</p>
+</div>
+<dl>
+<div><dt>First km</dt><dd id="base">৳30</dd></div>
+<div><dt id="exL">Extra 0 km × ৳15</dt><dd id="ex">৳0</dd></div>
+<div><dt id="wl2">Traffic charge</dt><dd id="wc">৳0</dd></div></dl>
+<p id="fareNote">Under 1 km costs ৳20. The first km costs ৳30, then each extra km costs ৳15.</p>
+<a class="map" href="https://www.google.com/maps" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Z" fill="#0f8a5b"/><circle cx="12" cy="9" r="3" fill="#fff"/></svg><span id="mapt">Open Google Maps</span></a>
+</section>
+</main>
+<div id="chart" hidden><div class="top"><button type="button" id="close">←</button><h2 id="ct"></h2></div><div class="body"><table></table><p id="cn"></p></div></div>
+<script>
+const $=id=>document.getElementById(id), km=$('km');
+const T={
+en:{h:'E-Rickshaw Fare',sub:'Your estimated trip charge',dist:'Distance (km)',up:'Count any part of a km as a full km',first:'First km',short:'Short ride (under 1 km)',extra:n=>'Extra '+n+' km × ৳15',empty:'Enter a distance above 0',note:'Under 1 km costs ৳20. The first km costs ৳30, then each extra km costs ৳15.',unit:' km',less:'Reduce distance',more:'Increase distance',other:'বাংলা'},
+bn:{h:'ই-রিকশা ভাড়া',sub:'আপনার যাত্রার আনুমানিক ভাড়া',dist:'দূরত্ব (কিমি)',up:'কিলোমিটারের অংশকে পুরো কিলোমিটার ধরুন',first:'প্রথম কিমি',short:'ছোট যাত্রা (১ কিমি-র কম)',extra:n=>'অতিরিক্ত '+n+' কিমি × ৳১৫',empty:'০-এর বেশি দূরত্ব লিখুন',note:'১ কিমি-র কম হলে ভাড়া ৳২০। প্রথম কিমি ৳৩০, এরপর প্রতি কিমি ৳১৫।',unit:' কিমি',less:'দূরত্ব কমান',more:'দূরত্ব বাড়ান',other:'English'}};
+let lang='en';
+try{if(localStorage.getItem('lang')==='bn')lang='bn'}catch(e){}
+const num=v=>lang==='bn'?String(v).replace(/\d/g,c=>'০১২৩৪৫৬৭৮৯'[c]):String(v);
+const set=(el,t)=>el.textContent=t;
+function calc(){
+  const t=T[lang], d=parseFloat(km.value), label=$('base').previousElementSibling;
+  let first=0,extra=0;
+  if(d>0){
+    first=d<1?20:30;
+    extra=Math.max(0,Math.round((d-1)*100)/100);
+    if($('up').checked) extra=Math.ceil(extra);
+  }
+  const cost=Math.round(extra*15);
+  set(label,d>0&&d<1?t.short:t.first);
+  set($('base'),'৳'+num(first));
+  set($('exL'),d>0?t.extra(num(extra)):t.empty);
+  set($('ex'),'৳'+num(cost));
+  const wait=Math.max(0,Number($('wait').value)||0), rate=Math.max(0,Number($('rate').value)||0);
+  const traffic=d>0?Math.round(wait*rate):0;
+  set($('wc'),'৳'+num(traffic));
+  set($('fare'),'৳'+num(first+cost+traffic));
+}
+function translate(){
+  const t=T[lang], q=s=>document.querySelector(s);
+  document.documentElement.lang=lang;
+  set(q('h1'),t.h); set(q('.sub'),t.sub); set(q('label[for=km]'),t.dist);
+  set($('up').nextSibling,' '+t.up); set($('fareNote'),t.note); set($('lang'),t.other);
+  set($('mapt'),lang==='bn'?'গুগল ম্যাপ খুলুন':'Open Google Maps');
+  set($('info'),lang==='bn'?'ভাড়া দেখুন':'See the charge');
+  q('[data-d="-0.5"]').ariaLabel=t.less; q('[data-d="0.5"]').ariaLabel=t.more;
+  document.querySelectorAll('[data-k]').forEach(b=>set(b,num(b.dataset.k)+t.unit));
+  calc();
+}
+$('wait').oninput=calc; $('rate').oninput=calc;
+km.oninput=calc; $('up').onchange=calc;
+$('lang').onclick=()=>{lang=lang==='en'?'bn':'en';try{localStorage.setItem('lang',lang)}catch(e){}translate()};
+document.querySelectorAll('[data-d],[data-k]').forEach(b=>b.onclick=()=>{
+  km.value=b.dataset.k || Math.max(0,Math.round(((parseFloat(km.value)||0)+Number(b.dataset.d))*100)/100);
+  calc();
+});
+function route(){
+  const on=location.hash==='#chart', bn=lang==='bn';
+  $('chart').hidden=!on; document.querySelector('main').hidden=on;
+  if(!on) return;
+  set($('ct'),bn?'ভাড়ার তালিকা':'Fare chart'); $('close').ariaLabel=bn?'ফিরে যান':'Back'; set($('cn'),T[lang].note);
+  const row=(n,f)=>'<tr><td>'+n+'</td><td class="mid"><span class="bar" style="width:'+(f/165*100)+'%"></span></td><td>৳'+num(f)+'</td></tr>';
+  let rows=row(bn?'১ কিমি-র কম':'Under 1 km',20);
+  for(let k=1;k<=10;k++) rows+=row(num(k)+T[lang].unit,30+(k-1)*15);
+  document.querySelector('#chart table').innerHTML='<thead><tr><th>'+(bn?'দূরত্ব':'Distance')+'</th><th></th><th>'+(bn?'ভাড়া':'Fare')+'</th></tr></thead><tbody>'+rows+'</tbody>';
+  scrollTo(0,0);
+}
+$('info').onclick=()=>{location.hash='chart'};
+$('close').onclick=()=>{location.hash='home'};
+onhashchange=route;
+let map, line, marker, watch=null, timer=null, running=false, last=null, path=[], distance=0, start=0, elapsed=0, waiting=0, lastRoad=0, roadName='', status='idle', lookupBusy=false, session=0;
+function rideLabels(){const bn=lang==='bn';set($('startRide'),bn?'যাত্রা শুরু':'Start riding');set($('stopRide'),bn?'যাত্রা শেষ':'End ride');set($('gpsNote'),bn?'পেজ খোলা রাখুন ও লোকেশনের অনুমতি দিন। ম্যাপ ও রাস্তার নামের জন্য ইন্টারনেট লাগবে।':'Keep this page open and allow location access. Map and road lookup require internet.'); renderRide();}
+function renderRide(){const bn=lang==='bn';const sec=Math.floor(elapsed/1000);set($('rideStats'),num(distance.toFixed(2))+' '+(bn?'কিমি':'km')+' · '+num(String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')));set($('road'),roadName || (status==='idle'?(bn?'জিপিএস চালু করতে যাত্রা শুরু করুন।':'Start riding to enable GPS.'):status==='active'?(bn?'লোকেশনের অপেক্ষায়…':'Waiting for GPS…'):status==='ended'?(bn?'যাত্রা শেষ':'Ride ended'):(bn?'লোকেশন পাওয়া যায়নি। অনুমতি ও HTTPS পরীক্ষা করুন।':'Location unavailable. Check permissions and HTTPS.')));}
+function initMap(){if(map||typeof L==='undefined')return;map=L.map('rideMap').setView([23.81,90.41],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);line=L.polyline([],{color:'#0f8a5b',weight:5}).addTo(map);}
+function meters(a,b){const r=Math.PI/180, dlat=(b.lat-a.lat)*r,dlon=(b.lng-a.lng)*r;const h=Math.sin(dlat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));}
+async function roadLookup(p,id){if(lookupBusy||Date.now()-lastRoad<15000)return;lastRoad=Date.now();lookupBusy=true;try{const res=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat='+p.lat+'&lon='+p.lng);if(res.ok){const j=await res.json();if(running&&id===session){roadName=j.address?.road||j.address?.neighbourhood||j.address?.suburb||'';renderRide();}}}catch(e){}finally{lookupBusy=false;}}
+function updateTime(){if(running){elapsed=Date.now()-start;$('wait').value=(waiting/60000).toFixed(2);calc();renderRide();}}
+function end(failed=false){if(!running)return;updateTime();running=false;session++;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;clearInterval(timer);status=failed?'error':'ended';if(failed)roadName='';$('startRide').disabled=false;$('stopRide').disabled=true;$('km').readOnly=false;renderRide();}
+$('startRide').onclick=()=>{if(running)return; if(!window.isSecureContext){$('permissionHelp').textContent='Open this app on HTTPS or localhost. Local HTML previews may block GPS.';return;}if(!navigator.geolocation){status='error';renderRide();return;}initMap();running=true;session++;const id=session;status='active';last=null;path=[];distance=0;elapsed=0;waiting=0;roadName='';start=Date.now();if(line)line.setLatLngs([]);$('km').value=0;$('km').readOnly=true;$('startRide').disabled=true;$('stopRide').disabled=false;calc();renderRide();timer=setInterval(updateTime,1000);watch=navigator.geolocation.watchPosition(pos=>{if(!running||id!==session)return;const c=pos.coords;if(c.accuracy>60)return;const p={lat:c.latitude,lng:c.longitude,t:pos.timestamp};if(last){const d=meters(last,p),dt=(p.t-last.t)/1000;if(dt<=0)return;if(d/dt>45)return;if(d>=Math.max(5,Math.min(c.accuracy,20)*0.5)){distance+=d/1000;last=p;path.push([p.lat,p.lng]);}else if(dt>=5){waiting+=dt*1000;last=p;}}else{last=p;path.push([p.lat,p.lng]);}if(map){if(!marker)marker=L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',fillColor:'#0f8a5b',fillOpacity:1}).addTo(map);else marker.setLatLng([p.lat,p.lng]);line.setLatLngs(path);map.setView([p.lat,p.lng],Math.max(map.getZoom(),16));} $('km').value=distance.toFixed(2);updateTime();roadLookup(p,id);},err=>{if(id===session&&err.code===1)end(true);},{enableHighAccuracy:true,maximumAge:0,timeout:20000});};
+$('stopRide').onclick=()=>end();
+$('allowGPS').onclick=()=>{
+ const bn=lang==='bn', msg=$('permissionHelp');
+ if(!window.isSecureContext){msg.textContent=bn?'HTTPS ওয়েবসাইটে অ্যাপ খুলুন। ফাইল প্রিভিউতে GPS নাও চলতে পারে।':'Open the app on HTTPS (or localhost). File previews may block GPS.';return;}
+ if(!navigator.geolocation){msg.textContent=bn?'এই ব্রাউজারে GPS নেই।':'Geolocation is unavailable in this browser.';return;}
+ msg.textContent=bn?'লোকেশনের অপেক্ষায়…':'Requesting location…';
+ navigator.geolocation.getCurrentPosition(()=>{msg.textContent=bn?'লোকেশন চালু। এখন যাত্রা শুরু করুন।':'Location available. Tap Start riding.';},err=>{msg.textContent=err.code===1?(bn?'ব্রাউজারের সাইট সেটিংসে Location Allow করুন, তারপর আবার চেষ্টা করুন।':'Location blocked. Open site settings (lock or sliders icon), set Location to Allow, then retry.'):(bn?'GPS চালু করে আবার চেষ্টা করুন।':'Turn on device location and retry.');},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+};
+initMap();translate();route();
+const gpsDialog=$('gpsDialog');
+function showGPS(){if(lang==='bn'){$('gpsTitle').textContent='লোকেশন চালু করুন';$('gpsText').textContent='যাত্রার দূরত্ব ও ভাড়া হিসাব করতে GPS অনুমতি দিন।';$('gpsConfirm').textContent='লোকেশন অনুমতি দিন';$('gpsLater').textContent='এখন নয়';}if(gpsDialog.showModal&&!gpsDialog.open)gpsDialog.showModal();}
+$('gpsConfirm').onclick=()=>{gpsDialog.close();$('allowGPS').click();};
+$('gpsLater').onclick=()=>gpsDialog.close();
+showGPS();
+</script>
+</body>
+</html>
